@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import logo from "../assets/logo.jpg"
+import logo from "../assets/logo.png"
 import { IoMdPerson } from "react-icons/io";
 import { GiHamburgerMenu } from "react-icons/gi";
 import { GiSplitCross } from "react-icons/gi";
@@ -19,12 +19,12 @@ function Nav() {
 
   const handleLogout = async () => {
     try {
-      const result = await axios.get(serverUrl + "/api/auth/logout", { withCredentials: true })
-      console.log(result.data)
-      await dispatch(setUserData(null))
-      toast.success("LogOut Successfully")
+      await axios.get(serverUrl + "/api/auth/logout", { withCredentials: true })
+      dispatch(setUserData(null))
+      navigate("/login")
+      toast.success("Logged out successfully")
     } catch (error) {
-      console.log(error.response.data.message)
+      toast.error("Logout failed, please try again")
     }
   }
   return (

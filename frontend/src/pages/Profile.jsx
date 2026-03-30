@@ -67,7 +67,7 @@ function Profile() {
 
           <div className="text-sm">
             <span className="font-semibold text-gray-700">Enrolled Courses: </span>
-            <span>{userData.enrolledCourses.length}</span>
+            <span>{userData.enrolledCourses?.length ?? 0}</span>
           </div>
         </div>
 

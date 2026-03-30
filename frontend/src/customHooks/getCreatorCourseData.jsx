@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { serverUrl } from '../App'
 import axios from 'axios'
 import { setCreatorCourseData } from '../redux/courseSlice'
@@ -17,8 +17,6 @@ const getCreatorCourseData = () => {
 
           await dispatch(setCreatorCourseData(result.data))
 
-
-          console.log(result.data)
 
         } catch (error) {
           console.log(error)

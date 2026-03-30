@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import logo from '../assets/logo.jpg'
+import logo from '../assets/logo.png'
 import axios from 'axios'
 import { serverUrl } from '../App'
 import { MdOutlineRemoveRedEye } from "react-icons/md";
@@ -10,7 +10,6 @@ import { toast } from 'react-toastify'
 import { ClipLoader } from 'react-spinners'
 import { useDispatch } from 'react-redux'
 import { setUserData } from '../redux/userSlice'
-// import { useEffect } from 'react'
 
 function Login() {
     const [email,setEmail]= useState("")
@@ -25,9 +24,13 @@ function Login() {
         try {
             const result = await axios.post(serverUrl + "/api/auth/login" , {email , password} ,{withCredentials:true})
             dispatch(setUserData(result.data))
-            navigate("/")
             setLoading(false)
             toast.success("Login Successfully")
+            if (result.data.role === "educator") {
+                navigate("/dashboard")
+            } else {
+                navigate("/")
+            }
         } catch (error) {
             console.log(error)
             setLoading(false)

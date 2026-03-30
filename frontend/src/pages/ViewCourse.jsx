@@ -7,6 +7,7 @@ import { FaArrowLeftLong } from "react-icons/fa6";
 import img from "../assets/empty.jpg"
 import Card from "../components/Card.jsx"
 import { setSelectedCourseData } from '../redux/courseSlice';
+import { setAllReview } from '../redux/reviewSlice';
 import { FaLock, FaPlayCircle } from "react-icons/fa";
 import { toast } from 'react-toastify';
 import { FaStar } from "react-icons/fa6";
@@ -32,16 +33,18 @@ function ViewCourse() {
 
 
   const handleReview = async () => {
+    if (!rating) return toast.error("Please select a star rating")
+    if (!comment.trim()) return toast.error("Please write a comment")
     try {
-      const result = await axios.post(serverUrl + "/api/review/givereview", { rating, comment, courseId }, { withCredentials: true })
-      toast.success("Review Added")
-      console.log(result.data)
+      await axios.post(serverUrl + "/api/review/givereview", { rating, comment, courseId }, { withCredentials: true })
       setRating(0)
       setComment("")
-
+      // Refetch all reviews so home page and this page stay in sync
+      const reviewsResult = await axios.get(serverUrl + "/api/review/allReview", { withCredentials: true })
+      dispatch(setAllReview(reviewsResult.data))
+      toast.success("Review submitted!")
     } catch (error) {
-      console.log(error)
-      toast.error(error.response.data.message)
+      toast.error(error.response?.data?.message || "Error submitting review")
     }
   }
 
@@ -53,9 +56,8 @@ function ViewCourse() {
     return (total / reviews.length).toFixed(1); // rounded to 1 decimal
   };
 
-  // Usage:
   const avgRating = calculateAverageRating(selectedCourseData?.reviews);
-  console.log("Average Rating:", avgRating);
+  const reviewCount = selectedCourseData?.reviews?.length || 0;
 
 
 
@@ -72,32 +74,22 @@ function ViewCourse() {
     fetchCourseData()
   }, [courseId, courseData, lectureData, dispatch])
 
-  // Stripe flow
-  const handleBuy = async () => {
-    try {
-      const res = await axios.post(`${serverUrl}/api/payment/create-checkout-session`, { courseId }, { withCredentials: true });
-      if (res.data.url) {
-        window.location.href = res.data.url;
-      }
-    } catch (error) {
-      console.log(error);
-      toast.error(error.response?.data?.error || "Payment Error");
-    }
+  const handleBuy = () => {
+    navigate(`/payment/${courseId}`)
   }
 
 
   // Fetch creator info once course data is available
   useEffect(() => {
     const getCreator = async () => {
-      if (selectedCourseData?.creator) {
+      if (selectedCourseData?.creatorId) {
         try {
           const result = await axios.post(
             `${serverUrl}/api/course/getcreator`,
-            { userId: selectedCourseData.creator },
+            { userId: selectedCourseData.creatorId },
             { withCredentials: true }
           );
           setCreatorData(result.data);
-          console.log(result.data)
         } catch (error) {
           console.error("Error fetching creator:", error);
         }
@@ -117,7 +109,7 @@ function ViewCourse() {
     if (creatorData?.id && courseData.length > 0) {
       const creatorCourses = courseData.filter(
         (course) =>
-          course.creator === creatorData.id && course.id !== courseId // Exclude current course
+          String(course.creatorId) === String(creatorData.id) && String(course.id) !== String(courseId)
       );
       setSelectedCreatorCourse(creatorCourses);
 
@@ -153,7 +145,7 @@ function ViewCourse() {
             {/* Rating & Price */}
             <div className="flex items-start flex-col justify-between">
               <div className="text-yellow-500 font-medium">
-                ⭐ {avgRating} <span className="text-gray-500">(1,200 reviews)</span>
+                ⭐ {avgRating} <span className="text-gray-500">({reviewCount} {reviewCount === 1 ? 'review' : 'reviews'})</span>
               </div>
               <div>
                 <span className="text-lg font-semibold text-black">{selectedCourseData?.price}</span>{" "}

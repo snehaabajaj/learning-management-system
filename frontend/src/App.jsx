@@ -24,6 +24,7 @@ import ScrollToTop from './components/ScrollToTop'
 import getCreatorCourseData from './customHooks/getCreatorCourseData'
 import EnrolledCourse from './pages/EnrolledCourse'
 import ViewLecture from './pages/ViewLecture'
+import PaymentPage from './pages/PaymentPage'
 import getAllReviews from './customHooks/getAllReviews'
 
 export const serverUrl = ""
@@ -47,34 +48,43 @@ function App() {
       <ToastContainer />
       <ScrollToTop />
       <Routes>
-        <Route path='/' element={<Home />} />
-        <Route path='/login' element={<Login />} />
-        <Route path='/signup' element={!userData ? <SignUp /> : <Navigate to={"/"} />} />
-        <Route path='/profile' element={userData ? <Profile /> : <Navigate to={"/signup"} />} />
-        <Route path='/allcourses' element={userData ? <AllCouses /> : <Navigate to={"/signup"} />} />
-        <Route path='/viewcourse/:courseId' element={userData ? <ViewCourse /> : <Navigate to={"/signup"} />} />
-        <Route path='/editprofile' element={userData ? <EditProfile /> : <Navigate to={"/signup"} />} />
+        {/* Root: redirect based on role */}
         <Route
-          path="/enrolledcourses"
+          path='/'
           element={
-            userData?.role === "student"
-              ? <EnrolledCourse />
-              : <Navigate to="/" />
+            !userData
+              ? <Navigate to="/login" />
+              : userData.role === "educator"
+                ? <Navigate to="/dashboard" />
+                : <Home />
           }
         />
 
-        <Route path='/viewlecture/:courseId' element={userData ? <ViewLecture /> : <Navigate to={"/signup"} />} />
+        <Route path='/login' element={!userData ? <Login /> : userData.role === "educator" ? <Navigate to="/dashboard" /> : <Navigate to="/" />} />
+        <Route path='/signup' element={!userData ? <SignUp /> : userData.role === "educator" ? <Navigate to="/dashboard" /> : <Navigate to="/" />} />
 
+        {/* Student routes */}
+        <Route path='/profile' element={userData ? <Profile /> : <Navigate to="/login" />} />
+        <Route path='/allcourses' element={userData ? <AllCouses /> : <Navigate to="/login" />} />
+        <Route path='/viewcourse/:courseId' element={userData ? <ViewCourse /> : <Navigate to="/login" />} />
+        <Route path='/editprofile' element={userData ? <EditProfile /> : <Navigate to="/login" />} />
+        <Route path='/viewlecture/:courseId' element={userData ? <ViewLecture /> : <Navigate to="/login" />} />
+        <Route
+          path="/enrolledcourses"
+          element={userData?.role === "student" ? <EnrolledCourse /> : <Navigate to="/" />}
+        />
 
-        <Route path='/dashboard' element={userData?.role === "educator" ? <Dashboard /> : <Navigate to={"/signup"} />} />
-        <Route path='/courses' element={userData?.role === "educator" ? <Courses /> : <Navigate to={"/signup"} />} />
-        <Route path='/addcourses/:courseId' element={userData?.role === "educator" ? <AddCourses /> : <Navigate to={"/signup"} />} />
-        <Route path='/createcourses' element={userData?.role === "educator" ? <CreateCourse /> : <Navigate to={"/signup"} />} />
-        <Route path='/createlecture/:courseId' element={userData?.role === "educator" ? <CreateLecture /> : <Navigate to={"/signup"} />} />
-        <Route path='/editlecture/:courseId/:lectureId' element={userData?.role === "educator" ? <EditLecture /> : <Navigate to={"/signup"} />} />
+        {/* Educator routes */}
+        <Route path='/dashboard' element={userData?.role === "educator" ? <Dashboard /> : <Navigate to="/login" />} />
+        <Route path='/courses' element={userData?.role === "educator" ? <Courses /> : <Navigate to="/login" />} />
+        <Route path='/addcourses/:courseId' element={userData?.role === "educator" ? <AddCourses /> : <Navigate to="/login" />} />
+        <Route path='/createcourses' element={userData?.role === "educator" ? <CreateCourse /> : <Navigate to="/login" />} />
+        <Route path='/createlecture/:courseId' element={userData?.role === "educator" ? <CreateLecture /> : <Navigate to="/login" />} />
+        <Route path='/editlecture/:courseId/:lectureId' element={userData?.role === "educator" ? <EditLecture /> : <Navigate to="/login" />} />
+
+        <Route path='/payment/:courseId' element={userData ? <PaymentPage /> : <Navigate to="/login" />} />
         <Route path='/forgotpassword' element={<ForgotPassword />} />
         <Route path='/payment-success/:courseId' element={<PaymentSuccess />} />
-
       </Routes>
 
     </>

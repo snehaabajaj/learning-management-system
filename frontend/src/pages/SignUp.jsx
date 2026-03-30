@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import logo from '../assets/logo.jpg'
+import logo from '../assets/logo.png'
 import axios from 'axios'
 import { serverUrl } from '../App'
 import { MdOutlineRemoveRedEye } from "react-icons/md";
@@ -51,10 +51,13 @@ function SignUp() {
         try {
             const result = await axios.post(serverUrl + "/api/auth/signup" , {name , email , password , role} , {withCredentials:true} )
             dispatch(setUserData(result.data))
-
-            navigate("/")
-            toast.success("SignUp Successfully")
             setLoading(false)
+            toast.success("SignUp Successfully")
+            if (result.data.role === "educator") {
+                navigate("/dashboard")
+            } else {
+                navigate("/")
+            }
         } 
         catch (error) {
             console.log(error)

@@ -5,8 +5,6 @@ if (!JWT_SECRET) throw new Error("FATAL EXCEPTION: JWT_SECRET environment variab
 const isAuth = async (req, res, next) => {
   try {
 
-    console.log("COOKIES RECEIVED:", req.cookies);   // <── ADD THIS LINE
-
     let { token } = req.cookies;
 
     if (!token) {

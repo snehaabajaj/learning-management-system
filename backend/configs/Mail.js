@@ -2,9 +2,6 @@ import nodemailer from "nodemailer"
 import dotenv from "dotenv"
 import path from "path"
 dotenv.config({ path: path.join(process.cwd(), ".env") })
-console.log("Email Config Debug:");
-console.log("process.env.EMAIL:", process.env.EMAIL ? "Defined" : "Undefined");
-console.log("process.env.EMAIL_PASS:", process.env.EMAIL_PASS ? "Defined" : "Undefined");
 
 const transporter = nodemailer.createTransport({
   service: "Gmail",

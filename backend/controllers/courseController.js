@@ -40,9 +40,12 @@ export const getPublishedCourses = async (req, res) => {
 export const getCreatorCourses = async (req, res) => {
     try {
         const userId = req.userId;
-        const courses = await Course.findAll({ 
+        const courses = await Course.findAll({
             where: { creatorId: userId },
-            include: [{ model: User, as: "enrolledStudents", attributes: ["id"] }]
+            include: [
+                { model: User, as: "enrolledStudents", attributes: ["id"] },
+                { model: Lecture, as: "lectures", attributes: ["id"] }
+            ]
         });
         if (!courses) {
             return res.status(404).json({ message: "Course not found" });
@@ -85,7 +88,6 @@ export const getCourseById = async (req, res) => {
         let course = await Course.findByPk(courseId, {
             include: [{ model: User, as: "enrolledStudents", attributes: ["id"] }]
         });
-        console.log(`[DEBUG] getCourseById - CourseId: ${courseId}, Found:`, !!course);
         if (!course) {
             return res.status(404).json({ message: "Course not found" });
         }

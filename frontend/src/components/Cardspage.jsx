@@ -1,34 +1,77 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import Card from "./Card.jsx"
 import { useSelector } from 'react-redux';
-import { SiViaplay } from "react-icons/si";
 import { useNavigate } from 'react-router-dom';
+import { FaBookOpen } from 'react-icons/fa';
 
-function Cardspage() {
-  const [popularCourses,setPopularCourses] =useState([]);
-  const {courseData} = useSelector(state=>state.course)
+function Cardspage({ selectedCategory }) {
+  const { courseData } = useSelector(state => state.course)
   const navigate = useNavigate()
-  useEffect(()=>{
-    setPopularCourses(courseData.slice(0,6));
-    },[courseData])
+
+  const filtered = selectedCategory === 'All'
+    ? courseData
+    : courseData.filter(c => c.category === selectedCategory)
+
+  const displayed = filtered.slice(0, 6)
+
   return (
-    <div className=' relative flex items-center justify-center flex-col'>
-      <h1 className='md:text-[45px] text-[30px] font-semibold text-center mt-[30px] px-[20px]'>Our Popular Courses</h1>
-      <span className='lg:w-[50%] md:w-[80%] text-[15px] text-center mt-[30px] mb-[30px] px-[20px]'>Explore top-rated courses designed to boost your skills, enhance careers, and unlock opportunities in tech, AI, business, and beyond.</span>
-    <div className='w-[100%] min-[100vh] flex items-center justify-center flex-wrap gap-[50px] lg:p-[50px] md:p-[30px] p-[10px] mb-[40px]
+    <div className='max-w-6xl mx-auto px-6 pb-16'>
+      <div className='flex items-center justify-between mb-6'>
+        <div>
+          <h2 className='text-xl font-bold text-gray-800'>
+            {selectedCategory === 'All' ? 'Popular Courses' : selectedCategory}
+          </h2>
+          <p className='text-sm text-gray-400 mt-0.5'>
+            {filtered.length} course{filtered.length !== 1 ? 's' : ''} available
+          </p>
+        </div>
+        {filtered.length > 6 && (
+          <button
+            onClick={() => navigate('/allcourses')}
+            className='text-sm text-gray-500 hover:text-black transition cursor-pointer'
+          >
+            View all →
+          </button>
+        )}
+      </div>
 
-    '>
-
-    
-            {
-                popularCourses.map((item,index)=>(
-                    <Card key={index} id={item.id} thumbnail={item.thumbnail} title={item.title} price={item.price} category={item.category} reviews={item.reviews}  />
-                ))
-            }
-             
-            </div>
-           <button className=' absolute right-[9%] bottom-2 px-[20px] py-[10px] border-2 lg:border-white border-black bg-black lg:text-white text-black rounded-[10px] text-[18px] font-light flex gap-2 cursor-pointer' onClick={()=>navigate("/allcourses")}>View all Courses <SiViaplay className='w-[30px] h-[30px] lg:fill-white fill-black' /></button>
-            </div>
+      {displayed.length > 0 ? (
+        <>
+          <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'>
+            {displayed.map((item, index) => (
+              <Card
+                key={index}
+                id={item.id}
+                thumbnail={item.thumbnail}
+                title={item.title}
+                price={item.price}
+                category={item.category}
+                reviews={item.reviews}
+              />
+            ))}
+          </div>
+          <div className='flex justify-center mt-10'>
+            <button
+              onClick={() => navigate('/allcourses')}
+              className='bg-black text-white px-8 py-3 rounded-xl text-sm font-medium hover:bg-gray-800 transition cursor-pointer'
+            >
+              View All Courses
+            </button>
+          </div>
+        </>
+      ) : (
+        <div className='flex flex-col items-center justify-center py-20 text-gray-400'>
+          <FaBookOpen size={36} className='mb-4 opacity-20' />
+          <p className='text-sm mb-4'>No courses found in this category.</p>
+          <button
+            onClick={() => navigate('/allcourses')}
+            className='text-sm text-black underline cursor-pointer'
+          >
+            Browse all courses
+          </button>
+        </div>
+      )}
+    </div>
   )
 }
 

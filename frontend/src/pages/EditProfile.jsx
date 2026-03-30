@@ -1,5 +1,5 @@
 import axios from 'axios'
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { serverUrl } from '../App'
 import { setUserData } from '../redux/userSlice'
@@ -7,60 +7,72 @@ import { toast } from 'react-toastify'
 import { ClipLoader } from 'react-spinners'
 import { useNavigate } from 'react-router-dom'
 import { FaArrowLeftLong } from "react-icons/fa6";
+import { MdEdit } from "react-icons/md";
 
 function EditProfile() {
   let { userData } = useSelector(state => state.user)
   let [name, setName] = useState(userData.name || "")
   let [description, setDescription] = useState(userData.description || "")
-  let [photoUrl, setPhotoUrl] = useState(null)
+  let [photoFile, setPhotoFile] = useState(null)
+  let [previewPhoto, setPreviewPhoto] = useState(userData.photoUrl || null)
+  let photoRef = useRef()
   let dispatch = useDispatch()
   let [loading, setLoading] = useState(false)
   let navigate = useNavigate()
 
-  const formData = new FormData()
-  formData.append("name", name)
-  formData.append("description", description)
-  formData.append("photoUrl", photoUrl)
-
-
+  const handlePhotoChange = (e) => {
+    const file = e.target.files[0]
+    if (file) {
+      setPhotoFile(file)
+      setPreviewPhoto(URL.createObjectURL(file))
+    }
+  }
 
   const updateProfile = async () => {
     setLoading(true)
     try {
-      const result = await axios.post(serverUrl + "/api/user/updateprofile", formData, { withCredentials: true })
-      console.log(result.data)
-      dispatch(setUserData(result.data))
-      navigate("/")
+      const formData = new FormData()
+      formData.append("name", name)
+      formData.append("description", description)
+      if (photoFile) formData.append("photoUrl", photoFile)
+
+      await axios.post(serverUrl + "/api/user/updateprofile", formData, { withCredentials: true })
+
+      // Re-fetch full user (includes enrolledCourses) so Redux stays consistent
+      const refreshed = await axios.get(serverUrl + "/api/user/currentuser", { withCredentials: true })
+      dispatch(setUserData(refreshed.data))
+
+      toast.success("Profile Updated Successfully")
+      navigate(userData.role === "educator" ? "/dashboard" : "/profile")
       setLoading(false)
-
-      toast.success("Profile Update Successfully")
-
-
-
     } catch (error) {
-      console.log(error)
-      toast.error("Profile Update Error")
+      toast.error(error.response?.data?.message || "Profile update failed")
       setLoading(false)
     }
-
   }
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-10">
       <div className="bg-white rounded-2xl shadow-lg p-8 max-w-xl w-full relative">
-        <FaArrowLeftLong className='absolute top-[5%] left-[5%] w-[22px] h-[22px] cursor-pointer' onClick={() => navigate("/profile")} />
+        <FaArrowLeftLong className='absolute top-[5%] left-[5%] w-[22px] h-[22px] cursor-pointer' onClick={() => navigate(userData.role === "educator" ? "/dashboard" : "/profile")} />
         <h2 className="text-2xl font-bold text-center text-gray-800 mb-6">Edit Profile</h2>
 
         <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
           {/* Profile Photo */}
-
           <div className="flex flex-col items-center text-center">
-            {userData.photoUrl ? <img
-              src={userData?.photoUrl}
-              alt=""
-              className="w-24 h-24 rounded-full object-cover border-4 border-[black]"
-            /> : <div className='w-24 h-24 rounded-full text-white flex items-center justify-center text-[30px] border-2 bg-black  border-white cursor-pointer'>
-              {userData?.name.slice(0, 1).toUpperCase()}
-            </div>}
+            <div className="relative w-24 h-24 cursor-pointer" onClick={() => photoRef.current.click()}>
+              {previewPhoto
+                ? <img src={previewPhoto} alt="" className="w-24 h-24 rounded-full object-cover border-4 border-black" />
+                : <div className='w-24 h-24 rounded-full text-white flex items-center justify-center text-[30px] border-2 bg-black border-white'>
+                    {userData?.name.slice(0, 1).toUpperCase()}
+                  </div>
+              }
+              <div className="absolute bottom-0 right-0 bg-black text-white rounded-full p-1">
+                <MdEdit size={14} />
+              </div>
+            </div>
+            <input type="file" ref={photoRef} hidden accept="image/*" onChange={handlePhotoChange} />
+            <p className="text-xs text-gray-400 mt-2">Click photo to change</p>
           </div>
 
 

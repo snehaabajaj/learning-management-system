@@ -14,11 +14,15 @@ let storage = multer.diskStorage({
 })
 
 const fileFilter = (req, file, cb) => {
-    const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'];
+    const allowedMimeTypes = [
+        'image/jpeg', 'image/png', 'image/webp',
+        'video/mp4', 'video/webm', 'video/quicktime',
+        'video/x-msvideo', 'video/x-matroska', 'video/mpeg'
+    ];
     if (allowedMimeTypes.includes(file.mimetype)) {
         cb(null, true);
     } else {
-        cb(new Error("Invalid file type. Only JPG, PNG, WEBP, MP4, and WEBM are allowed."), false);
+        cb(new Error(`Invalid file type (${file.mimetype}). Allowed: JPG, PNG, WEBP, MP4, WEBM, MOV, AVI, MKV.`), false);
     }
 };
 

@@ -16,9 +16,8 @@ export const uploadOnCloudinary = async (localFilePath) => {
         // Fallback to local static hosting if Cloudinary is not configured
         if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY) {
             console.warn("[WARNING] Cloudinary is not configured in .env. Falling back to local storage.");
-            // Normalize path for web format
-            const webPath = localFilePath.replace(/\\/g, "/"); 
-            return `http://localhost:8000/${webPath}`;
+            const fileName = localFilePath.replace(/\\/g, "/").split('/').pop();
+            return `http://localhost:8000/public/${fileName}`;
         }
 
         // upload the file on cloudinary

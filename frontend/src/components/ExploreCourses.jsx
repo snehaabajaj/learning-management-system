@@ -1,5 +1,4 @@
 import React from 'react'
-import { SiViaplay } from "react-icons/si";
 import { TbDeviceDesktopAnalytics } from "react-icons/tb";
 import { LiaUikit } from "react-icons/lia";
 import { MdAppShortcut } from "react-icons/md";
@@ -8,54 +7,40 @@ import { TbBrandOpenai } from "react-icons/tb";
 import { SiGoogledataproc } from "react-icons/si";
 import { BsClipboardDataFill } from "react-icons/bs";
 import { SiOpenaigym } from "react-icons/si";
-import { useNavigate } from 'react-router-dom';
-function ExploreCourses() {
-  const navigate = useNavigate()
+import { MdGridView } from "react-icons/md";
+
+const CATEGORIES = [
+  { name: 'All', Icon: MdGridView, color: 'bg-gray-100' },
+  { name: 'Web Development', Icon: TbDeviceDesktopAnalytics, color: 'bg-purple-100' },
+  { name: 'UI UX Designing', Icon: LiaUikit, color: 'bg-green-100' },
+  { name: 'App Development', Icon: MdAppShortcut, color: 'bg-pink-100' },
+  { name: 'Ethical Hacking', Icon: FaHackerrank, color: 'bg-purple-100' },
+  { name: 'AI/ML', Icon: TbBrandOpenai, color: 'bg-green-100' },
+  { name: 'Data Science', Icon: SiGoogledataproc, color: 'bg-pink-100' },
+  { name: 'Data Analytics', Icon: BsClipboardDataFill, color: 'bg-purple-100' },
+  { name: 'AI Tools', Icon: SiOpenaigym, color: 'bg-green-100' },
+]
+
+function ExploreCourses({ selectedCategory, setSelectedCategory }) {
   return (
-    <div className='w-[100vw] min-h-[50vh] lg:h-[50vh] flex flex-col lg:flex-row items-center justify-center gap-4 px-[30px]'>
-        <div className='w-[100%] lg:w-[350px] lg:h-[100%] h-[400px]  flex flex-col items-start justify-center gap-1 md:px-[40px]  px-[20px]'>
-          <span className='text-[35px] font-semibold'>Explore</span>
-          <span className='text-[35px] font-semibold'>Our Courses</span>
-          <p className='text-[17px]'></p>
-          <button className='px-[20px] py-[10px] border-2 bg-[black] border-white text-white rounded-[10px] text-[18px] font-light flex gap-2 mt-[40px]' onClick={()=>navigate("/allcourses")}>Explore Courses <SiViaplay className='w-[30px] h-[30px] fill-white' /></button>
-
-        </div>
-        <div className='w-[720px] max-w-[90%] lg:h-[300px] md:min-h-[300px] flex items-center justify-center lg:gap-[60px] gap-[50px] flex-wrap mb-[50px] lg:mb-[0px]'>
-          <div className='w-[100px] h-[130px] font-light text-[13px] flex flex-col gap-3 text-center '>
-            <div className='w-[100px] h-[90px] bg-[#fbd9fb] rounded-lg flex items-center justify-center '><TbDeviceDesktopAnalytics className='w-[60px] h-[60px] text-[#6d6c6c]' /></div>
-            Web Devlopment
-            </div>
-            <div className='w-[100px] h-[130px] font-light text-[13px] flex flex-col gap-3 text-center '>
-            <div className='w-[100px] h-[90px] bg-[#d9fbe0] rounded-lg flex items-center justify-center '><LiaUikit className='w-[60px] h-[60px] text-[#6d6c6c]' /></div>
-            UI UX Designing
-            </div>
-            <div className='w-[100px] h-[130px] font-light text-[13px] flex flex-col gap-3 text-center'>
-            <div className='w-[100px] h-[90px] bg-[#fcb9c8] rounded-lg flex items-center justify-center '><MdAppShortcut className='w-[50px] h-[50px] text-[#6d6c6c]' /></div>
-            App Devlopment
-            </div>
-            <div className='w-[100px] h-[130px] font-light text-[13px] flex flex-col gap-3 text-center'>
-            <div className='w-[100px] h-[90px] bg-[#fbd9fb] rounded-lg flex items-center justify-center '><FaHackerrank className='w-[55px] h-[55px] text-[#6d6c6c]' /></div>
-            Ethical Hacking
-            </div>
-            <div className='w-[100px] h-[130px] font-light text-[13px] flex flex-col gap-3 text-center'>
-            <div className='w-[100px] h-[90px] bg-[#d9fbe0] rounded-lg flex items-center justify-center '><TbBrandOpenai className='w-[55px] h-[55px] text-[#6d6c6c]' /></div>
-            AI/ML
-            </div>
-            <div className='w-[100px] h-[130px] font-light text-[13px] flex flex-col gap-3 text-center'>
-            <div className='w-[100px] h-[90px] bg-[#fcb9c8] rounded-lg flex items-center justify-center '><SiGoogledataproc className='w-[45px] h-[45px] text-[#6d6c6c]' /></div>
-            Data Science
-            </div>
-            <div className='w-[100px] h-[130px] font-light text-[13px] flex flex-col gap-3 text-center '>
-            <div className='w-[100px] h-[90px] bg-[#fbd9fb] rounded-lg flex items-center justify-center '><BsClipboardDataFill className='w-[50px] h-[50px] text-[#6d6c6c]' /></div>
-            Data Analytics
-            </div>
-            <div className='w-[100px] h-[130px] font-light text-[13px] flex flex-col gap-3 text-center'>
-            <div className='w-[100px] h-[90px] bg-[#d9fbe0] rounded-lg flex items-center justify-center '><SiOpenaigym className='w-[50px] h-[50px] text-[#6d6c6c]' /></div>
-            AI Tools
-            </div>
-        </div>
-
-      
+    <div className='max-w-6xl mx-auto px-6 py-8'>
+      <h2 className='text-xl font-bold text-gray-800 mb-5'>Browse by Category</h2>
+      <div className='flex flex-wrap gap-3'>
+        {CATEGORIES.map(({ name, Icon }) => (
+          <button
+            key={name}
+            onClick={() => setSelectedCategory(name)}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer border ${
+              selectedCategory === name
+                ? 'bg-black text-white border-black'
+                : 'bg-white text-gray-700 border-gray-200 hover:border-gray-400 hover:bg-gray-50'
+            }`}
+          >
+            <Icon size={16} />
+            {name}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
