@@ -5,10 +5,12 @@ import { serverUrl } from '../../App'
 import { toast } from 'react-toastify'
 import { ClipLoader } from 'react-spinners'
 import { useDispatch, useSelector } from 'react-redux'
-import { setCreatorCourseData } from '../../redux/courseSlice'
+import { setCourseData, setCreatorCourseData } from '../../redux/courseSlice'
 import EducatorNav from '../../components/EducatorNav'
 import { MdEdit } from 'react-icons/md'
 import { FaCheck } from 'react-icons/fa'
+import { normalizeCourse } from '../../utils/courseData'
+import { notifyCourseDataChanged } from '../../utils/realtime'
 
 const CATEGORIES = ['App Development', 'AI/ML', 'AI Tools', 'Data Science', 'Data Analytics', 'Ethical Hacking', 'UI UX Designing', 'Web Development', 'Others']
 const LEVELS = ['Beginner', 'Intermediate', 'Advanced']
@@ -16,7 +18,7 @@ const LEVELS = ['Beginner', 'Intermediate', 'Advanced']
 function CreateCourse() {
   const navigate = useNavigate()
   const dispatch = useDispatch()
-  const { creatorCourseData } = useSelector(state => state.course)
+  const { creatorCourseData, courseData } = useSelector(state => state.course)
 
   const [step, setStep] = useState(1)
   const [loading, setLoading] = useState(false)
@@ -67,7 +69,12 @@ function CreateCourse() {
       if (thumbnail) formData.append('thumbnail', thumbnail)
 
       const editRes = await axios.post(serverUrl + `/api/course/editcourse/${id}`, formData, { withCredentials: true })
-      dispatch(setCreatorCourseData([...creatorCourseData, editRes.data]))
+      const createdCourse = normalizeCourse(editRes.data)
+      dispatch(setCreatorCourseData([...creatorCourseData, createdCourse]))
+      if (createdCourse.isPublished) {
+        dispatch(setCourseData([...courseData, createdCourse]))
+      }
+      notifyCourseDataChanged()
 
       setStep(3)
     } catch (error) {
@@ -222,7 +229,7 @@ function CreateCourse() {
                     placeholder="₹"
                     className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-black"
                     value={price}
-                    onChange={e => setPrice(e.target.value)}
+                    onChange={e => setPrice(e.target.value === '' ? '' : String(Math.trunc(Number(e.target.value))))}
                   />
                 </div>
               </div>

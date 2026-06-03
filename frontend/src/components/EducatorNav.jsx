@@ -7,7 +7,6 @@ import { setUserData } from '../redux/userSlice'
 import { serverUrl } from '../App'
 import logo from '../assets/logo.png'
 import { MdDashboard, MdMenuBook } from 'react-icons/md'
-import { FaUserCircle } from 'react-icons/fa'
 
 function EducatorNav() {
   const navigate = useNavigate()
@@ -21,7 +20,7 @@ function EducatorNav() {
       dispatch(setUserData(null))
       navigate('/login')
       toast.success('Logged out successfully')
-    } catch (error) {
+    } catch {
       toast.error('Logout failed, please try again')
     }
   }
@@ -30,7 +29,6 @@ function EducatorNav() {
 
   return (
     <nav className="w-full h-[64px] fixed top-0 left-0 z-50 bg-white border-b border-gray-200 px-6 flex items-center justify-between shadow-sm">
-      {/* Left: Logo + Links */}
       <div className="flex items-center gap-6">
         <img
           src={logo}
@@ -52,7 +50,6 @@ function EducatorNav() {
         </button>
       </div>
 
-      {/* Right: Profile + Logout */}
       <div className="flex items-center gap-3">
         <button
           onClick={() => navigate('/profile')}

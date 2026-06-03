@@ -9,6 +9,8 @@ import { toast } from 'react-toastify';
 import { useDispatch, useSelector } from 'react-redux';
 import { ClipLoader } from 'react-spinners';
 import { setCourseData } from '../../redux/courseSlice';
+import { normalizeCourse } from '../../utils/courseData';
+import { notifyCourseDataChanged } from '../../utils/realtime';
 
 const CATEGORIES = ['App Development', 'AI/ML', 'AI Tools', 'Data Science', 'Data Analytics', 'Ethical Hacking', 'UI UX Designing', 'Web Development', 'Others']
 const LEVELS = ['Beginner', 'Intermediate', 'Advanced']
@@ -81,7 +83,7 @@ function AddCourses() {
 
     try {
       const result = await axios.post(`${serverUrl}/api/course/editcourse/${courseId}`, formData, { withCredentials: true })
-      const updatedCourse = result.data
+      const updatedCourse = normalizeCourse(result.data)
       if (updatedCourse.isPublished) {
         const updatedCourses = courseData.map(c => String(c.id) === String(courseId) ? updatedCourse : c)
         if (!courseData.some(c => String(c.id) === String(courseId))) updatedCourses.push(updatedCourse)
@@ -89,6 +91,7 @@ function AddCourses() {
       } else {
         dispatch(setCourseData(courseData.filter(c => String(c.id) !== String(courseId))))
       }
+      notifyCourseDataChanged()
       navigate(`/courses`)
       toast.success("Course Updated")
     } catch (error) {
@@ -104,6 +107,7 @@ function AddCourses() {
       await axios.delete(serverUrl + `/api/course/removecourse/${courseId}`, { withCredentials: true })
       toast.success("Course Deleted")
       dispatch(setCourseData(courseData.filter(c => String(c.id) !== String(courseId))))
+      notifyCourseDataChanged()
       navigate("/courses")
     } catch (error) {
       toast.error(error.response?.data?.message || "Delete failed")

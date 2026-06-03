@@ -1,6 +1,13 @@
 import { User, Course } from "../models/index.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
 
+const sanitizeUser = (user) => {
+    if (!user) return null;
+    const userResponse = typeof user.toJSON === 'function' ? user.toJSON() : { ...user };
+    delete userResponse.password;
+    return userResponse;
+};
+
 export const getCurrentUser = async (req, res) => {
     try {
         const user = await User.findByPk(req.userId, {
@@ -38,7 +45,7 @@ export const UpdateProfile = async (req, res) => {
         
         await user.update(updateData);
         
-        return res.status(200).json(user);
+        return res.status(200).json(sanitizeUser(user));
     } catch (error) {
         console.error(error);
         return res.status(500).json({ message: `Update Profile Error ${error}` });
@@ -59,5 +66,20 @@ export const getEnrolledCourses = async (req, res) => {
     } catch (error) {
         console.error(error);
         res.status(500).json({ message: "Failed to fetch enrolled courses" });
+    }
+};
+
+export const getUserById = async (req, res) => {
+    try {
+        const user = await User.findByPk(req.params.userId, {
+            attributes: { exclude: ['password'] }
+        });
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+        return res.status(200).json(user);
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: "Error fetching user by ID" });
     }
 };

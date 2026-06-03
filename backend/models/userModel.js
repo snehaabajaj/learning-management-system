@@ -10,10 +10,7 @@ const User = sequelize.define("User", {
     role: { type: DataTypes.ENUM("educator", "student"), allowNull: false },
     photoUrl: { type: DataTypes.STRING, defaultValue: "" },
     isGoogle: { type: DataTypes.BOOLEAN, defaultValue: false },
-    googleId: { type: DataTypes.STRING, unique: true },
-    resetOtp: { type: DataTypes.STRING },
-    otpExpires: { type: DataTypes.DATE },
-    isOtpVerifed: { type: DataTypes.BOOLEAN, defaultValue: false }
+    googleId: { type: DataTypes.STRING, unique: true }
 }, { timestamps: true });
 
 export default User;

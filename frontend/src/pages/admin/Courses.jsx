@@ -90,10 +90,10 @@ function Courses() {
                   <div className="flex items-center justify-between text-xs text-gray-500">
                     <div className="flex items-center gap-3">
                       <span className="flex items-center gap-1">
-                        <FaUsers size={11} /> {course?.enrolledStudents?.length || 0} students
+                        <FaUsers size={11} /> {course?.enrolledCount || 0} students
                       </span>
                       <span className="flex items-center gap-1">
-                        <FaBookOpen size={11} /> {course?.lectures?.length || 0} lectures
+                        <FaBookOpen size={11} /> {course?.lectureCount || 0} lectures
                       </span>
                     </div>
                     <span className="font-semibold text-gray-700">

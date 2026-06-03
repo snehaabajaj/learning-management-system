@@ -88,10 +88,29 @@ function CreateLecture() {
                     </div>
                 </div>
 
+                {/* Lecture summary */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Total Lectures</p>
+                        <p className="text-3xl font-bold text-gray-800 mt-2">{lectureData.length}</p>
+                    </div>
+                    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Free Preview</p>
+                        <p className="text-3xl font-bold text-gray-800 mt-2">{lectureData.filter(lecture => lecture.isPreviewFree).length}</p>
+                    </div>
+                    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">With Video</p>
+                        <p className="text-3xl font-bold text-gray-800 mt-2">{lectureData.filter(lecture => lecture.videoUrl).length}</p>
+                    </div>
+                </div>
+
                 {/* Lecture list */}
                 <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-                    <div className="px-6 py-4 border-b border-gray-100">
-                        <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Lectures</h2>
+                    <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between gap-3">
+                        <div>
+                            <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Lectures</h2>
+                            <p className="text-xs text-gray-400 mt-1">You have added {lectureData.length} lecture{lectureData.length !== 1 ? 's' : ''} to this course.</p>
+                        </div>
                     </div>
 
                     {fetching ? (

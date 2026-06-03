@@ -1,5 +1,5 @@
 import axios from 'axios'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate, useParams } from 'react-router-dom'
 import EducatorNav from '../../components/EducatorNav'
@@ -12,6 +12,7 @@ import { FaVideo } from 'react-icons/fa'
 function EditLecture() {
     const navigate = useNavigate()
     const [loading, setLoading] = useState(false)
+    const [fetching, setFetching] = useState(false)
     const [deleting, setDeleting] = useState(false)
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
     const { courseId, lectureId } = useParams()
@@ -21,13 +22,51 @@ function EditLecture() {
     const [videoUrl, setVideoUrl] = useState(null)
     const [lectureTitle, setLectureTitle] = useState(selectedLecture?.lectureTitle || "")
     const [isPreviewFree, setIsPreviewFree] = useState(selectedLecture?.isPreviewFree || false)
+    const [videoPreviewUrl, setVideoPreviewUrl] = useState(selectedLecture?.videoUrl || "")
+
+    useEffect(() => {
+        if (!selectedLecture) return
+        setLectureTitle(selectedLecture.lectureTitle || "")
+        setIsPreviewFree(Boolean(selectedLecture.isPreviewFree))
+        if (!videoUrl) {
+            setVideoPreviewUrl(selectedLecture.videoUrl || "")
+        }
+    }, [selectedLecture, videoUrl])
+
+    useEffect(() => {
+        if (!videoUrl) return
+        const objectUrl = URL.createObjectURL(videoUrl)
+        setVideoPreviewUrl(objectUrl)
+
+        return () => URL.revokeObjectURL(objectUrl)
+    }, [videoUrl])
+
+    useEffect(() => {
+        if (selectedLecture) return
+
+        const getLecture = async () => {
+            setFetching(true)
+            try {
+                const result = await axios.get(serverUrl + `/api/course/getcourselecture/${courseId}`, { withCredentials: true })
+                dispatch(setLectureData(result.data.lectures || []))
+            } catch (error) {
+                toast.error(error.response?.data?.message || "Error fetching lecture")
+            } finally {
+                setFetching(false)
+            }
+        }
+
+        getLecture()
+    }, [courseId, dispatch, selectedLecture])
 
     const editLecture = async () => {
         setLoading(true)
         try {
             const formData = new FormData()
             formData.append("lectureTitle", lectureTitle)
-            formData.append("videoUrl", videoUrl)
+            if (videoUrl) {
+                formData.append("videoUrl", videoUrl)
+            }
             formData.append("isPreviewFree", isPreviewFree)
             const result = await axios.post(serverUrl + `/api/course/editlecture/${lectureId}`, formData, { withCredentials: true })
             const updatedLectures = lectureData.map(l => String(l.id) === String(lectureId) ? result.data : l)
@@ -48,12 +87,43 @@ function EditLecture() {
             dispatch(setLectureData(lectureData.filter(l => String(l.id) !== String(lectureId))))
             toast.success("Lecture Removed")
             navigate(`/createlecture/${courseId}`)
-        } catch (error) {
+        } catch {
             toast.error("Error removing lecture")
         } finally {
             setDeleting(false)
             setShowDeleteConfirm(false)
         }
+    }
+
+    if (fetching && !selectedLecture) {
+        return (
+            <div className="min-h-screen bg-gray-50">
+                <EducatorNav />
+                <div className="max-w-2xl mx-auto px-4 pt-24 pb-12 flex items-center justify-center">
+                    <ClipLoader size={30} color="black" />
+                </div>
+            </div>
+        )
+    }
+
+    if (!selectedLecture) {
+        return (
+            <div className="min-h-screen bg-gray-50">
+                <EducatorNav />
+                <div className="max-w-2xl mx-auto px-4 pt-24 pb-12">
+                    <div className="bg-white rounded-2xl shadow-sm p-6 space-y-4">
+                        <h1 className="text-2xl font-bold text-gray-800">Lecture not found</h1>
+                        <p className="text-sm text-gray-500">This lecture could not be loaded. Please go back to the lecture list and try again.</p>
+                        <button
+                            onClick={() => navigate(`/createlecture/${courseId}`)}
+                            className="border border-gray-300 text-gray-700 px-5 py-2 rounded-lg text-sm hover:bg-gray-50 transition cursor-pointer"
+                        >
+                            ← All Lectures
+                        </button>
+                    </div>
+                </div>
+            </div>
+        )
     }
 
     return (
@@ -95,6 +165,17 @@ function EditLecture() {
                             <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 px-3 py-2 rounded-lg mb-2">
                                 <FaVideo size={12} />
                                 <span>Video already uploaded — select a new file to replace it</span>
+                            </div>
+                        )}
+                        {videoPreviewUrl && (
+                            <div className="mb-3 overflow-hidden rounded-xl border border-gray-200 bg-black">
+                                <video
+                                    src={videoPreviewUrl}
+                                    controls
+                                    className="w-full max-h-80"
+                                >
+                                    Your browser does not support the video tag.
+                                </video>
                             </div>
                         )}
                         <input

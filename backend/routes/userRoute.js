@@ -1,6 +1,6 @@
 import express from "express"
 import isAuth from "../middlewares/isAuth.js"
-import { getCurrentUser, UpdateProfile, getEnrolledCourses } from "../controllers/userController.js"
+import { getCurrentUser, UpdateProfile, getEnrolledCourses, getUserById } from "../controllers/userController.js"
 import upload from "../middlewares/multer.js"
 
 
@@ -11,6 +11,7 @@ let userRouter = express.Router()
 
 userRouter.get("/currentuser", isAuth, getCurrentUser);
 userRouter.get("/enrolled-courses", isAuth, getEnrolledCourses);
+userRouter.get("/getuser/:userId", isAuth, getUserById);
 userRouter.post("/updateprofile", isAuth, upload.single("photoUrl"), UpdateProfile);
 
 

@@ -4,24 +4,21 @@ import { serverUrl } from '../App'
 import { setAllReview } from '../redux/reviewSlice'
 import axios from 'axios'
 
-const getAllReviews = () => {
+const useAllReviews = () => {
+  const dispatch = useDispatch()
 
-   const dispatch = useDispatch()
-  
-
-  useEffect(()=>{
-    const getAllReviews = async () => {
+  useEffect(() => {
+    const fetchAllReviews = async () => {
       try {
-        const result = await axios.get(serverUrl + "/api/review/allReview" , {withCredentials:true})
+        const result = await axios.get(serverUrl + "/api/review/allReview", { withCredentials: true })
         dispatch(setAllReview(result.data))
-        
       } catch (error) {
         console.log(error)
       }
     }
-    getAllReviews()
-  },[])
-  
+
+    fetchAllReviews()
+  }, [dispatch])
 }
 
-export default getAllReviews
+export default useAllReviews
