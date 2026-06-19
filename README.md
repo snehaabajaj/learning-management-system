@@ -117,8 +117,8 @@ erDiagram
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/AniketBhatia2091/LMS.git
-cd LMS
+git clone https://github.com/snehaabajaj/learning-management-system.git
+cd learning-management-system
 ```
 
 ### 2. Set up the Backend
@@ -298,5 +298,5 @@ This project is licensed under the ISC License.
 ---
 
 <p align="center">
-  Built with ❤️ by <a href="https://github.com/AniketBhatia2091">Aniket Bhatia</a>
+  Built with ❤️ by <a href="https://github.com/snehaabajaj">Sneha Bajaj</a>
 </p>
